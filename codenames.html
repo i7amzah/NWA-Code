@@ -150,7 +150,7 @@ const SUPABASE_KEY='sb_publishable_RopB5ms-M984x5rw7vmH_w_zHxwrrKXK';
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 const API='nwa-code';
 const $=id=>document.getElementById(id);
-const S={code:'',token:'',state:null,channel:null,busy:false};
+const S={code:'',token:'',state:null,channel:null,busy:false,lastStatus:null};
 const NAMES={red:'الأحمر',blue:'الأزرق'};
 function notify(msg){let n=$('notice');if(!n){n=document.createElement('div');n.id='notice';n.style.cssText='position:absolute;z-index:50;top:3cqw;left:5%;width:90%;padding:2cqw;background:var(--s2);border:1px solid var(--bd);border-radius:2cqw;text-align:center;font-size:3cqw';$('sq').appendChild(n)}n.textContent=msg;n.style.display='block';clearTimeout(notify.t);notify.t=setTimeout(()=>n.style.display='none',2800)}
 async function call(action,extra={}){if(S.busy)return null;S.busy=true;try{const {data,error}=await sb.functions.invoke(API,{body:{action,code:S.code,token:S.token,name:($('nm')?.value||S.state?.me?.name||'').trim(),...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);if(data?.token){S.token=data.token;sessionStorage.setItem('nwa_code_token',S.token)}if(data?.state){S.state=data.state;S.code=data.state.code;sessionStorage.setItem('nwa_code_code',S.code);renderAll()}return data}catch(e){notify(e.message||'تعذر الاتصال بالخادم');return null}finally{S.busy=false}}
@@ -161,7 +161,7 @@ function subscribe(){if(S.channel)sb.removeChannel(S.channel);S.channel=sb.chann
 async function refresh(){if(!S.token)return;await call('state')}
 function copyCode(){navigator.clipboard?.writeText(S.code).then(()=>notify('تم نسخ رمز الغرفة')).catch(()=>notify('رمز الغرفة: '+S.code))}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function renderAll(){if(!S.state)return;if(S.state.status==='active'||S.state.status==='finished'){if(!$('s-game').classList.contains('on'))go('game');else renderGame()}else{if(!$('s-teams').classList.contains('on')&&!$('s-room').classList.contains('on'))go('teams');else renderTeams()}}
+function renderAll(){if(!S.state)return;const previous=S.lastStatus;S.lastStatus=S.state.status;if(S.state.status==='active'||S.state.status==='finished'){if(previous==='lobby'||previous===null)go('game');else if($('s-game').classList.contains('on'))renderGame();else if($('s-teams').classList.contains('on'))renderTeams()}else{if(previous==='active'||previous==='finished')go('teams');else if(!$('s-teams').classList.contains('on')&&!$('s-room').classList.contains('on'))go('teams');else renderTeams()}}
 function renderTeams(){const s=S.state;if(!s)return;const codeBox=$('code');if(codeBox)codeBox.textContent=s.code;
  for(const t of ['red','blue']){const players=s.players.filter(p=>p.team===t);$('tl-'+t).innerHTML=players.map(p=>'<span class="chip">'+(p.leader?'★ ':'')+esc(p.name)+(p.id===s.me.id?' (أنت)':'')+'</span>').join('')||'<span class="tag">بانتظار اللاعبين</span>';
  $('gs-'+t).innerHTML=players.filter(p=>!p.leader).map(p=>'<span class="chip">'+esc(p.name)+'</span>').join('')||'<span class="tag">لا يوجد مخمّنون</span>';
@@ -192,7 +192,7 @@ function renderGame(){const s=S.state;if(!s||!s.words?.length)return;const v=vie
 async function giveClue(){await call('clue',{clue:$('cw').value,count:$('cn').value});$('cw').value=''}
 async function pick(i){await call('guess',{index:i})}
 async function endTurn(){await call('end')}
-async function leaveRoom(){if(!confirm('متأكد أنك تريد مغادرة الغرفة؟'))return;const d=await call('leave');if(d){if(S.channel)sb.removeChannel(S.channel);S.channel=null;S.token='';S.code='';S.state=null;sessionStorage.removeItem('nwa_code_token');sessionStorage.removeItem('nwa_code_code');go('home')}}
+async function leaveRoom(){if(!confirm('متأكد أنك تريد مغادرة الغرفة؟'))return;const d=await call('leave');if(d){if(S.channel)sb.removeChannel(S.channel);S.channel=null;S.token='';S.code='';S.state=null;S.lastStatus=null;sessionStorage.removeItem('nwa_code_token');sessionStorage.removeItem('nwa_code_code');go('home')}}
 function closeOver(){$('over').classList.remove('on')}
 async function copyRoomCode(){await copyCode()}
 window.go=go;window.leaveRoom=leaveRoom;window.createRoom=createRoom;window.joinRoom=joinRoom;window.copyCode=copyCode;window.join=join;window.setLeader=setLeader;window.start=start;window.giveClue=giveClue;window.pick=pick;window.endTurn=endTurn;window.closeOver=closeOver;
