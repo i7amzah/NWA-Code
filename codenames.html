@@ -96,7 +96,11 @@ input:focus{border-color:var(--mu)}input[type=checkbox]{accent-color:var(--tx)}
 </div>
 <div class="panel" style="width:88%;display:flex;flex-direction:column;gap:2cqw;align-items:center">
 <h3>الانضمام إلى غرفة</h3>
-<input type="text" id="join-code" placeholder="رمز الغرفة" maxlength="5" style="width:48cqw;text-align:center;direction:ltr;text-transform:uppercase;letter-spacing:1cqw">
+<div style="position:relative;width:60cqw;direction:ltr">
+<input type="password" id="join-code" placeholder="رمز الغرفة" maxlength="5" autocomplete="off" style="width:100%;padding-left:8cqw;text-align:center;direction:ltr;text-transform:uppercase;letter-spacing:1cqw">
+<button type="button" id="join-code-eye" aria-label="إظهار الرمز" aria-pressed="false" onclick="toggleJoinCode()" style="position:absolute;left:1cqw;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:6cqw;height:6cqw;padding:0;border:0;background:transparent;color:var(--mu);cursor:pointer">
+<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="join-code-slash" d="M3 3l18 18"/></svg>
+</button></div>
 <button class="btn big" onclick="joinRoom()">دخول الغرفة</button>
 </div>
 <button class="btn" onclick="go('home')">رجوع</button>
@@ -203,7 +207,8 @@ async function endTurn(){await call('end')}
 async function leaveRoom(){if(!confirm('متأكد أنك تريد مغادرة الغرفة؟'))return;const d=await call('leave');if(d){if(S.channel)sb.removeChannel(S.channel);S.channel=null;S.token='';S.code='';S.codeHidden=true;S.state=null;S.lastStatus=null;sessionStorage.removeItem('nwa_code_token');sessionStorage.removeItem('nwa_code_code');go('home')}}
 function closeOver(){$('over').classList.remove('on')}
 async function copyRoomCode(){await copyCode()}
-window.toggleRoomCode=toggleRoomCode;window.go=go;window.leaveRoom=leaveRoom;window.createRoom=createRoom;window.joinRoom=joinRoom;window.copyCode=copyCode;window.join=join;window.setLeader=setLeader;window.start=start;window.giveClue=giveClue;window.pick=pick;window.endTurn=endTurn;window.closeOver=closeOver;
+window.toggleRoomCode=toggleRoomCode;function toggleJoinCode(){const input=$('join-code'),eye=$('join-code-eye'),show=input.type==='password';input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show));eye.setAttribute('aria-label',show?'إخفاء الرمز':'إظهار الرمز');$('join-code-slash').style.display=show?'none':''}
+window.go=go;window.toggleJoinCode=toggleJoinCode;window.leaveRoom=leaveRoom;window.createRoom=createRoom;window.joinRoom=joinRoom;window.copyCode=copyCode;window.join=join;window.setLeader=setLeader;window.start=start;window.giveClue=giveClue;window.pick=pick;window.endTurn=endTurn;window.closeOver=closeOver;
 $('nm').value=sessionStorage.getItem('nwa_code_name')||'';
 $('nm').addEventListener('input',()=>sessionStorage.setItem('nwa_code_name',$('nm').value));
 const savedToken=sessionStorage.getItem('nwa_code_token'),savedCode=sessionStorage.getItem('nwa_code_code');
