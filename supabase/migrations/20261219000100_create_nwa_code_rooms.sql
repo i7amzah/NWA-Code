@@ -9,7 +9,7 @@ create table if not exists public.nwa_code_rooms (
   status text not null default 'lobby' check (status in ('lobby','active','finished')),
   turn text check (turn in ('red','blue')),
   scores jsonb not null default '{"red":9,"blue":8}'::jsonb,
-  clue jsonb,
+  clue jsonb,\n  guesses_used integer not null default 0 check (guesses_used >= 0 and guesses_used <= 10),\n  guess_limit integer not null default 0 check (guess_limit between 0 and 10),
   timer_seconds integer not null default 0 check (timer_seconds between 0 and 600),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
