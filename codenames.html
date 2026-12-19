@@ -97,7 +97,7 @@ input:focus{border-color:var(--mu)}input[type=checkbox]{accent-color:var(--tx)}
 
 <section class="screen" id="s-teams">
 <h2>اختيار الفرق</h2>
-<p class="sub" style="margin-bottom:2cqw">اختر فريقك ثم حدد قائد كل فريق.</p>
+<p class="sub" style="margin-bottom:2cqw">اختر فريقك وحدد قائداً لكل فريق. يلزم لاعبان على الأقل في كل فريق.</p>
 <div class="teams">
 <div class="team red"><h3 style="color:var(--red)">الفريق الأحمر</h3><div class="chips" id="tl-red"></div><button class="btn sm" onclick="join('red')">انضم للأحمر</button></div>
 <div class="team blue"><h3 style="color:var(--blue)">الفريق الأزرق</h3><div class="chips" id="tl-blue"></div><button class="btn sm" onclick="join('blue')">انضم للأزرق</button></div>
@@ -165,12 +165,12 @@ function renderAll(){if(!S.state)return;if(S.state.status==='active'||S.state.st
 function renderTeams(){const s=S.state;if(!s)return;const codeBox=$('code');if(codeBox)codeBox.textContent=s.code;
  for(const t of ['red','blue']){const players=s.players.filter(p=>p.team===t);$('tl-'+t).innerHTML=players.map(p=>'<span class="chip">'+(p.leader?'★ ':'')+esc(p.name)+(p.id===s.me.id?' (أنت)':'')+'</span>').join('')||'<span class="tag">بانتظار اللاعبين</span>';
  $('gs-'+t).innerHTML=players.filter(p=>!p.leader).map(p=>'<span class="chip">'+esc(p.name)+'</span>').join('')||'<span class="tag">لا يوجد مخمّنون</span>';
- const sel=$('ld-'+t);sel.innerHTML=players.map(p=>'<option value="'+p.id+'" '+(p.leader?'selected':'')+'>'+esc(p.name)+'</option>').join('')||'<option value="">لا يوجد لاعبون</option>';
+ const sel=$('ld-'+t);sel.innerHTML=(players.some(p=>p.leader)?'':'<option value="" selected disabled>اختر القائد</option>')+(players.map(p=>'<option value="'+p.id+'" '+(p.leader?'selected':'')+'>'+esc(p.name)+'</option>').join('')||'<option value="">لا يوجد لاعبون</option>');
  sel.disabled=!s.isHost||s.status!=='lobby';
  sel.onchange=()=>call('captain',{team:t,playerId:sel.value});
  }
  const st=$('s-teams').querySelector('h2');st.textContent='الغرفة '+s.code;
- const startBtn=$('s-teams').querySelector('.panel .btn.p');if(startBtn){if(s.status==='active'||s.status==='finished'){startBtn.disabled=false;startBtn.textContent='العودة للوحة';startBtn.onclick=()=>go('game')}else{startBtn.disabled=!s.isHost;startBtn.textContent=s.isHost?'ابدأ الجولة':'بانتظار المضيف';startBtn.onclick=()=>start()}}
+ const ready=['red','blue'].every(t=>s.players.filter(p=>p.team===t).length>=2&&s.players.some(p=>p.team===t&&p.leader));const startBtn=$('s-teams').querySelector('.panel .btn.p');if(startBtn){if(s.status==='active'||s.status==='finished'){startBtn.disabled=false;startBtn.textContent='العودة للوحة';startBtn.onclick=()=>go('game')}else{startBtn.disabled=!s.isHost||!ready;startBtn.textContent=!s.isHost?'بانتظار المضيف':ready?'ابدأ الجولة':'عيّن القادة وأكمل 4 لاعبين';startBtn.onclick=()=>start()}}
  const teamBtns=$('s-teams').querySelectorAll('.team button');teamBtns.forEach((b,i)=>{const t=i===0?'red':'blue';b.textContent=s.me.team===t?'أنت في الفريق':'انضم '+NAMES[t];b.disabled=s.status!=='lobby'||s.me.team===t;});
  let info=$('room-share');if(!info){info=document.createElement('div');info.id='room-share';info.className='tag';info.style.cssText='text-align:center;margin:1.5cqw 0';$('s-teams').insertBefore(info,$('s-teams').children[2]);}info.innerHTML='رمز الغرفة: <b style="direction:ltr;letter-spacing:.5cqw">'+s.code+'</b>　<button class="btn sm" onclick="copyCode()">نسخ الرمز</button> — '+s.players.length+'/20 لاعب';
 }
