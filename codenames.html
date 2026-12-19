@@ -161,6 +161,7 @@ function subscribe(){if(S.channel)sb.removeChannel(S.channel);S.channel=sb.chann
 async function refresh(){if(!S.token)return;await call('state')}
 function copyCode(){navigator.clipboard?.writeText(S.code).then(()=>notify('تم نسخ رمز الغرفة')).catch(()=>notify('رمز الغرفة: '+S.code))}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderAll(){if(!S.state)return;if(S.state.status==='active'||S.state.status==='finished')renderGame();else renderTeams()}
 function renderTeams(){const s=S.state;if(!s)return;const codeBox=$('code');if(codeBox)codeBox.textContent=s.code;
  for(const t of ['red','blue']){const players=s.players.filter(p=>p.team===t);$('tl-'+t).innerHTML=players.map(p=>'<span class="chip">'+(p.leader?'★ ':'')+esc(p.name)+(p.id===s.me.id?' (أنت)':'')+'</span>').join('')||'<span class="tag">بانتظار اللاعبين</span>';
  $('gs-'+t).innerHTML=players.filter(p=>!p.leader).map(p=>'<span class="chip">'+esc(p.name)+'</span>').join('')||'<span class="tag">لا يوجد مخمّنون</span>';
@@ -171,14 +172,14 @@ function renderTeams(){const s=S.state;if(!s)return;const codeBox=$('code');if(c
  const st=$('s-teams').querySelector('h2');st.textContent='الغرفة '+s.code;
  const startBtn=$('s-teams').querySelector('button[onclick="start()"]');if(startBtn){startBtn.disabled=!s.isHost||s.status!=='lobby';startBtn.textContent=s.isHost?'ابدأ الجولة':'بانتظار المضيف';}
  const teamBtns=$('s-teams').querySelectorAll('.team button');teamBtns.forEach((b,i)=>{const t=i===0?'red':'blue';b.textContent=s.me.team===t?'أنت في الفريق':'انضم '+NAMES[t];b.disabled=s.status!=='lobby'||s.me.team===t;});
- const info=$('s-teams').querySelector('.panel .tag');if(info)info.textContent='رمز الغرفة: '+s.code+' — شاركه مع أصحابك';
+ let info=$('room-share');if(!info){info=document.createElement('div');info.id='room-share';info.className='tag';info.style.cssText='text-align:center;margin:1.5cqw 0';$('s-teams').insertBefore(info,$('s-teams').children[2]);}info.innerHTML='رمز الغرفة: <b style="direction:ltr;letter-spacing:.5cqw">'+s.code+'</b>　<button class="btn sm" onclick="copyCode()">نسخ الرمز</button> — '+s.players.length+'/20 لاعب';
 }
 async function join(t){await call('team',{team:t})}
 async function setLeader(t,v){await call('captain',{team:t,playerId:v})}
 async function start(){const d=await call('start',{timerSeconds:$('tm').checked?60:0});if(d)go('game')}
 function view(){const s=S.state;if(!s)return{};return{leader:s.me.leader,team:s.me.team,label:(s.me.leader?'قائد ':'مخمّن ')+NAMES[s.me.team]}}
 function renderGame(){const s=S.state;if(!s||!s.words?.length)return;const v=view(),key=!!s.keyMap;
- $('grid').innerHTML=s.words.map((w,i)=>{const rev=s.revealed[i],type=s.keyMap?.[i],can=!rev&&s.status==='active'&&!s.me.leader&&s.me.team===s.turn&&!!s.clue;return '<button class="card '+(rev?'rev '+(type||'neutral'):'')+(key&&!rev?' key '+type:'')+'" '+(!can?'disabled':'')+' onclick="pick('+i+')">'+esc(w)+'</button>'}).join('');
+ $('grid').innerHTML=s.words.map((w,i)=>{const rev=s.revealed[i],type=s.keyMap?.[i]||s.revealedTypes?.[i],can=!rev&&s.status==='active'&&!s.me.leader&&s.me.team===s.turn&&!!s.clue;return '<button class="card '+(rev?'rev '+(type||'neutral'):'')+(key&&!rev?' key '+type:'')+'" '+(!can?'disabled':'')+' onclick="pick('+i+')">'+esc(w)+'</button>'}).join('');
  for(const t of ['red','blue']){$('n-'+t).textContent=s.scores[t];$('sc-'+t).classList.toggle('act',s.turn===t)}
  $('turn').textContent=s.status==='finished'?'انتهت الجولة':NAMES[s.turn];$('turn').style.color=s.turn==='red'?'var(--red)':'var(--blue)';
  $('cur').textContent=s.clue?s.clue.word+' — '+s.clue.count:(v.leader&&v.team===s.turn?'أرسل تلميحك':'بانتظار تلميح القائد…');
@@ -186,7 +187,7 @@ function renderGame(){const s=S.state;if(!s||!s.words?.length)return;const v=vie
  $('s-game').querySelector('.clue .ins').style.display=v.leader&&v.team===s.turn&&s.status==='active'?'flex':'none';
  $('s-game').querySelector('.bar .btn[onclick="endTurn()"]').disabled=v.leader||v.team!==s.turn||!s.clue||s.status!=='active';
  $('s-game').querySelector('.bar .btn[onclick="go(\'teams\')"]').textContent='اللاعبون';
- if(s.status==='finished'){const red=s.scores.red===0,blue=s.scores.blue===0;$('why').textContent='انتهت الجولة';$('winner').textContent=red?'فاز الفريق الأحمر':blue?'فاز الفريق الأزرق':'انتهت الجولة';$('winner').className='win '+(red?'red':blue?'blue':'');$('final').textContent='الأحمر: '+s.scores.red+' · الأزرق: '+s.scores.blue;$('over').classList.add('on')}else $('over').classList.remove('on');
+ if(s.status==='finished'){const red=s.winner==='red',blue=s.winner==='blue';$('why').textContent='انتهت الجولة';$('winner').textContent=red?'فاز الفريق الأحمر':blue?'فاز الفريق الأزرق':'انتهت الجولة';$('winner').className='win '+(red?'red':blue?'blue':'');$('final').textContent='الأحمر: '+s.scores.red+' · الأزرق: '+s.scores.blue;$('over').classList.add('on')}else $('over').classList.remove('on');
 }
 async function giveClue(){await call('clue',{clue:$('cw').value,count:$('cn').value});$('cw').value=''}
 async function pick(i){await call('guess',{index:i})}
