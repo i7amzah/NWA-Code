@@ -111,7 +111,7 @@ input:focus{border-color:var(--mu)}input[type=checkbox]{accent-color:var(--tx)}
 <div><div class="tag" style="color:var(--blue)">مخمّنو الأزرق</div><div class="chips" id="gs-blue"></div></div>
 </div></div>
 <div class="panel row" style="justify-content:space-between;margin-top:auto">
-<label class="sw"><input type="checkbox" id="tm"> مؤقت 60 ثانية</label>
+<span class="tag">لعب جماعي مباشر</span>
 <div class="row"><button class="btn sm" onclick="go('room')">رجوع</button><button class="btn p sm" onclick="start()">ابدأ الجولة</button></div>
 </div>
 </section>
@@ -176,7 +176,7 @@ function renderTeams(){const s=S.state;if(!s)return;const codeBox=$('code');if(c
 }
 async function join(t){await call('team',{team:t})}
 async function setLeader(t,v){await call('captain',{team:t,playerId:v})}
-async function start(){const d=await call('start',{timerSeconds:$('tm').checked?60:0});if(d)go('game')}
+async function start(){const d=await call('start',{timerSeconds:0});if(d)go('game')}
 function view(){const s=S.state;if(!s)return{};return{leader:s.me.leader,team:s.me.team,label:(s.me.leader?'قائد ':'مخمّن ')+NAMES[s.me.team]}}
 function renderGame(){const s=S.state;if(!s||!s.words?.length)return;const v=view(),key=!!s.keyMap;
  $('grid').innerHTML=s.words.map((w,i)=>{const rev=s.revealed[i],type=s.keyMap?.[i]||s.revealedTypes?.[i],can=!rev&&s.status==='active'&&!s.me.leader&&s.me.team===s.turn&&!!s.clue;return '<button class="card '+(rev?'rev '+(type||'neutral'):'')+(key&&!rev?' key '+type:'')+'" '+(!can?'disabled':'')+' onclick="pick('+i+')">'+esc(w)+'</button>'}).join('');
