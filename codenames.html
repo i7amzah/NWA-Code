@@ -198,7 +198,7 @@ window.go=go;window.createRoom=createRoom;window.joinRoom=joinRoom;window.copyCo
 $('nm').value=sessionStorage.getItem('nwa_code_name')||'';
 $('nm').addEventListener('input',()=>sessionStorage.setItem('nwa_code_name',$('nm').value));
 const savedToken=sessionStorage.getItem('nwa_code_token'),savedCode=sessionStorage.getItem('nwa_code_code');
-if(savedToken&&savedCode){S.token=savedToken;S.code=savedCode;await refresh();if(S.state){subscribe();go(S.state.status==='active'?'game':'teams')}}
+if(savedToken&&savedCode){S.token=savedToken;S.code=savedCode;await refresh();if(S.state){subscribe();go(S.state.status==='active'?'game':'teams')}}\nsetInterval(()=>{if(S.token)refresh()},3500);
 </script>
 </body>
 </html>
