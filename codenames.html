@@ -216,5 +216,29 @@ const savedToken=sessionStorage.getItem('nwa_code_token'),savedCode=sessionStora
 if(savedToken&&savedCode){S.token=savedToken;S.code=savedCode;await refresh();if(S.state){subscribe();go(S.state.status==='active'?'game':'teams')}}
 setInterval(()=>{if(S.token)refresh()},3500);
 </script>
+<style id="nwa-theme-control-style">
+#nwa-theme-toggle{position:absolute;top:8cqw;left:1.2cqw;z-index:30;width:7cqw;height:7cqw;min-width:34px;min-height:34px;max-width:42px;max-height:42px;border:1px solid #aeb4ba;border-radius:50%;background:linear-gradient(135deg,#202226 50%,#c9ccd1 50%);cursor:pointer;box-shadow:0 3px 12px #0008}
+:root[data-theme="silver"]{--bg:#c6cbd0;--s1:#e0e3e6;--s2:#cbd0d5;--bd:#858d95;--tx:#171a1e;--mu:#454c54;--card:#f1f2f3;--card-tx:#171a1e}
+:root[data-theme="silver"] body{background:var(--bg)}
+:root[data-theme="silver"] .sq{background:var(--s1)}
+:root[data-theme="silver"] .panel,:root[data-theme="silver"] .team,:root[data-theme="silver"] .sc,:root[data-theme="silver"] .clue,:root[data-theme="silver"] .pl{box-shadow:0 2px 8px #00000012}
+</style>
+<button id="nwa-theme-toggle" type="button" aria-label="تغيير اللون" title="تغيير اللون"></button>
+<script>
+(function(){
+ const b=document.getElementById('nwa-theme-toggle');
+ const root=document.documentElement;
+ const key='nwa-color-theme';
+ function apply(v){root.dataset.theme=v==='silver'?'silver':'dark';b.setAttribute('aria-pressed',String(v==='silver'));}
+ let v='black';
+ try{v=localStorage.getItem(key)||v}catch(e){}
+ apply(v);
+ b.addEventListener('click',function(){
+  v=root.dataset.theme==='silver'?'black':'silver';
+  apply(v);
+  try{localStorage.setItem(key,v)}catch(e){}
+ });
+})();
+</script>
 </body>
 </html>
