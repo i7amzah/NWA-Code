@@ -187,7 +187,7 @@ function renderGame(){const s=S.state;if(!s||!s.words?.length)return;const v=vie
  $('s-game').querySelector('.clue .ins').style.display=v.leader&&v.team===s.turn&&s.status==='active'?'flex':'none';
  $('s-game').querySelector('.bar .btn[onclick="endTurn()"]').disabled=v.leader||v.team!==s.turn||!s.clue||s.status!=='active';
  $('s-game').querySelector('.bar .btn[onclick="go(\'teams\')"]').textContent='اللاعبون';
- if(s.status==='finished'){const red=s.winner==='red',blue=s.winner==='blue';$('why').textContent='انتهت الجولة';$('winner').textContent=red?'فاز الفريق الأحمر':blue?'فاز الفريق الأزرق':'انتهت الجولة';$('winner').className='win '+(red?'red':blue?'blue':'');$('final').textContent='الأحمر: '+s.scores.red+' · الأزرق: '+s.scores.blue;$('over').classList.add('on')}else $('over').classList.remove('on');
+ if(s.status==='finished'){const red=s.winner==='red',blue=s.winner==='blue';$('why').textContent='انتهت الجولة';$('winner').textContent=red?'فاز الفريق الأحمر':blue?'فاز الفريق الأزرق':'انتهت الجولة';$('winner').className='win '+(red?'red':blue?'blue':'');$('final').textContent='الأحمر: '+s.scores.red+' · الأزرق: '+s.scores.blue;const again=$('over').querySelector('.btn.p');again.disabled=!s.isHost;again.textContent=s.isHost?'جولة جديدة':'بانتظار المضيف لجولة جديدة';$('over').classList.add('on')}else $('over').classList.remove('on');
 }
 async function giveClue(){await call('clue',{clue:$('cw').value,count:$('cn').value});$('cw').value=''}
 async function pick(i){await call('guess',{index:i})}
